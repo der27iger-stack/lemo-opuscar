@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/wissen-reel-v4.yml'
+      - 'films/unglaubliches-wissen-001-v4/**'
 concurrency:
   group: venus-v4-${{ github.ref }}
   cancel-in-progress: true
