@@ -1,0 +1,29 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Unglaubliches Wissen 001</title><style>html,body{margin:0;background:#111735;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type="module">
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),W=1080,H=1920;canvas.width=W;canvas.height=H;
+const cues=await fetch('./timeline.json').then(r=>{if(!r.ok)throw Error('timeline missing');return r.json()});
+const ink='#fff4e2',gold='#ffc84a',mist='#aab4dc',night='#111735';
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+let seed=731;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+const stars=Array.from({length:190},()=>[rng()*W,rng()*H,1+rng()*2,rng()]);
+function circle(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function txt(s,x,y,size,color=ink,weight=700,align='center'){g.font=weight+' '+size+'px Arial,sans-serif';g.textAlign=align;g.fillStyle=color;g.fillText(s,x,y)}
+function planet(x,y,r,t){g.save();circle(x,y,r+28,'#222951');circle(x,y,r+14,'#323966');g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.clip();
+const fill=g.createRadialGradient(x-r*.45,y-r*.42,r*.04,x,y,r);fill.addColorStop(0,'#ffe7a4');fill.addColorStop(.55,'#dca465');fill.addColorStop(1,'#75452e');circle(x,y,r,fill);
+for(let k=0;k<14;k++){g.beginPath();g.strokeStyle=k%2?'#eec78d55':'#92573855';g.lineWidth=r*.045;for(let i=0;i<=100;i++){const u=i/100*2-1;const xx=x+u*r,yy=y+(k-6.5)*r*.15+Math.sin(u*5+k*.7+t*.22)*r*.065+Math.sin(u*11+k)*r*.025;i?g.lineTo(xx,yy):g.moveTo(xx,yy)}g.stroke()}
+g.restore()}
+function wrap(s,max){g.font='600 49px Arial,sans-serif';let a=[],line='';for(const w of s.split(' ')){const n=line?line+' '+w:w;if(g.measureText(n).width>max&&line){a.push(line);line=w}else line=n}if(line)a.push(line);return a}
+function caption(t){const c=cues.find(v=>t>=v.t0&&t<v.t1)||cues.at(-1),lines=wrap(c.text,780);g.fillStyle='#192344';g.beginPath();g.roundRect(75,1410,855,Math.max(145,lines.length*64+62),24);g.fill();g.fillStyle=gold;g.fillRect(75,1430,7,Math.max(105,lines.length*64+20));lines.forEach((s,i)=>txt(s,110,1478+i*64,49,ink,600,'left'))}
+function orbit(x,y,rx,ry){g.strokeStyle='#7d8cb9';g.lineWidth=4;g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);g.stroke()}
+window.DUR=30;
+window.render=t=>{
+g.fillStyle=night;g.fillRect(0,0,W,H);
+for(const [x,y,r,p] of stars){circle((x+t*(p-.5)*2+W)%W,y,r,p>.86?gold:p>.4?mist:'#59638d')}
+txt('UNGLAUBLICHES WISSEN',500,205,37,mist);g.fillStyle='#485275';g.fillRect(100,245,800,4);g.fillStyle=gold;g.fillRect(100,245,800*clamp(t/30),4);
+if(t<5){planet(500,850,205+135*ease(t/4),t);txt('VENUS',500,440,120,gold);txt('Ein ungewöhnliches Jahr',500,1210,49)}
+else if(t<11){planet(500,810,330,t);g.save();g.translate(500,810);g.rotate(-.25);g.strokeStyle=gold;g.lineWidth=5;g.beginPath();g.moveTo(0,-375);g.lineTo(0,375);g.stroke();g.restore();orbit(500,810,395,124);const a=(t-5)*.8;circle(500+395*Math.cos(a),810+124*Math.sin(a),17,gold);txt('EIGENDREHUNG',500,426,57,mist);txt('243',500,1230,172,gold);txt('ERDENTAGE',500,1302,39,ink)}
+else if(t<17){const a=-Math.PI/2+2*Math.PI*ease((t-11)/6);orbit(500,820,360,360);circle(500,820,132,'#714e33');circle(500,820,108,'#a86d37');circle(500,820,86,gold);planet(500+360*Math.cos(a),820+360*Math.sin(a),41,t);txt('UMLAUF UM DIE SONNE',500,410,50,mist);txt('225',500,1230,172,gold);txt('ERDENTAGE · SCHEMATISCH',500,1302,33,ink)}
+else if(t<24){txt('DER VERGLEICH',500,435,63,ink);for(const [i,n,label,color] of [[0,243,'EIGENDREHUNG',gold],[1,225,'UMLAUF','#68d7c3']]){const y=610+i*330;txt(label,100,y,42,mist,700,'left');txt(String(n),900,y+90,105,color,700,'right');g.fillStyle='#303c65';g.fillRect(100,y+120,800,49);g.fillStyle=color;g.fillRect(100,y+120,800*n/243*ease((t-17-i*.45)/1.5),49)}txt('18 Tage Unterschied',500,1300,52,gold)}
+else{planet(500,825,300+18*ease((t-24)/6),t);txt('VENUS',500,430,115,gold);txt('243  >  225',500,1245,102,ink);txt('NASA · GERUNDETE ERDENTAGE',500,1310,30,mist)}
+caption(t);
+};window.render(0);window.READY=true;
+</script></html>
