@@ -1,0 +1,47 @@
+name: Wissensvideo V3 rendern
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wissen-reel-v3.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rendering and neural voice
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation fonts-dejavu-core
+          npm ci
+          node node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell
+          python -m pip install piper-tts numpy scipy soundfile
+          mkdir -p "$RUNNER_TEMP/voice"
+          BASE=https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/resolve/main/onnx
+          NAME=de_DE-thorsten_cc0-medium.onnx
+          curl --fail --location --retry 3 "$BASE/$NAME" -o "$RUNNER_TEMP/voice/$NAME"
+          curl --fail --location --retry 3 "$BASE/$NAME.json" -o "$RUNNER_TEMP/voice/$NAME.json"
+          echo "PIPER_MODEL=$RUNNER_TEMP/voice/$NAME" >> "$GITHUB_ENV"
+      - name: Render premium Venus
+        run: sh films/unglaubliches-wissen-001-v3/build.sh
+      - name: Upload video and review files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Venus-Reel-003-Documentary
+          path: |
+            films/unglaubliches-wissen-001-v3/out/venus-v3.mp4
+            films/unglaubliches-wissen-001-v3/out/poster.jpg
+            films/unglaubliches-wissen-001-v3/out/subtitles_de.srt
+            films/unglaubliches-wissen-001-v3/out/technical-check.json
+            films/unglaubliches-wissen-001-v3/out/quality-check.log
+            films/unglaubliches-wissen-001-v3/out/contact-sheet.jpg
+          if-no-files-found: error
