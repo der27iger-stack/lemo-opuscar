@@ -43,5 +43,23 @@ bpy.ops.object.light_add(type='AREA',location=(-24,-5,35));light=bpy.context.obj
 bpy.ops.object.camera_add(location=(0,-6,3.8));cam=bpy.context.object;cam.rotation_euler=(Vector((0,43,4.5))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=25;s.camera=cam
 # Mist pass blended into a warm sky, avoids expensive volume render.
 s.view_layers[0].use_pass_mist=True;s.world.mist_settings.start=9;s.world.mist_settings.depth=100;s.world.mist_settings.falloff='QUADRATIC'
-s.use_nodes=True;tree=s.node_tree;tree.nodes.clear();rl=tree.nodes.new('CompositorNodeRLayers');mix=tree.nodes.new('CompositorNodeMixRGB');mix.blend_type='MIX';mix.inputs[2].default_value=(.46,.21,.085,1);tree.links.new(rl.outputs['Mist'],mix.inputs[0]);tree.links.new(rl.outputs['Image'],mix.inputs[1]);comp=tree.nodes.new('CompositorNodeComposite');tree.links.new(mix.outputs[0],comp.inputs[0])
+if bpy.app.version >= (5,0,0):
+ tree=bpy.data.node_groups.new('Venus atmosphere','CompositorNodeTree')
+ s.compositing_node_group=tree
+ tree.interface.new_socket(name='Image',in_out='OUTPUT',socket_type='NodeSocketColor')
+ rl=tree.nodes.new('CompositorNodeRLayers')
+ mix=tree.nodes.new('ShaderNodeMix');mix.data_type='RGBA';mix.blend_type='MIX'
+ mix.inputs[7].default_value=(.46,.21,.085,1)
+ tree.links.new(rl.outputs['Mist'],mix.inputs[0])
+ tree.links.new(rl.outputs['Image'],mix.inputs[6])
+ comp=tree.nodes.new('NodeGroupOutput')
+ tree.links.new(mix.outputs[2],comp.inputs['Image'])
+else:
+ s.use_nodes=True;tree=s.node_tree;tree.nodes.clear()
+ rl=tree.nodes.new('CompositorNodeRLayers')
+ mix=tree.nodes.new('CompositorNodeMixRGB');mix.blend_type='MIX'
+ mix.inputs[2].default_value=(.46,.21,.085,1)
+ tree.links.new(rl.outputs['Mist'],mix.inputs[0])
+ tree.links.new(rl.outputs['Image'],mix.inputs[1])
+ comp=tree.nodes.new('CompositorNodeComposite');tree.links.new(mix.outputs[0],comp.inputs[0])
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'terrain.blend'));bpy.ops.render.render(write_still=True)
