@@ -1,0 +1,62 @@
+[
+  {
+    "t0": 0,
+    "t1": 5,
+    "text": "Auf der Venus vergeht ein Jahr schneller als eine einzige Drehung.",
+    "say": "Auf der Venus vergeht ein Jahr schneller als eine einzige Drehung.",
+    "cap": [
+      "Ein Jahr vergeht schneller",
+      "als eine einzige Drehung."
+    ]
+  },
+  {
+    "t0": 5,
+    "t1": 11,
+    "text": "Für eine Drehung um ihre Achse braucht die Venus 243 Erdentage.",
+    "say": "Für eine Drehung um ihre Achse braucht die Venus zweihundertdreiundvierzig Erdentage.",
+    "cap": [
+      "Eine Eigendrehung dauert",
+      "243 Erdentage."
+    ]
+  },
+  {
+    "t0": 11,
+    "t1": 17,
+    "text": "Doch einmal um die Sonne schafft sie es in nur 225 Erdentagen.",
+    "say": "Doch einmal um die Sonne schafft sie es in nur zweihundertfünfundzwanzig Erdentagen.",
+    "cap": [
+      "Ein Umlauf dauert nur",
+      "225 Erdentage."
+    ]
+  },
+  {
+    "t0": 17,
+    "t1": 23,
+    "text": "Ihr Jahr ist also rund 18 Erdentage kürzer als ihre Eigendrehung.",
+    "say": "Ihr Jahr ist also rund achtzehn Erdentage kürzer als ihre Eigendrehung.",
+    "cap": [
+      "Ihr Jahr ist rund 18 Tage",
+      "kürzer als ihre Eigendrehung."
+    ]
+  },
+  {
+    "t0": 23,
+    "t1": 30,
+    "text": "Aber Achtung: Von Sonnenaufgang zu Sonnenaufgang vergehen etwa 117 Erdentage.",
+    "say": "Aber Achtung: Von Sonnenaufgang zu Sonnenaufgang vergehen etwa hundertsiebzehn Erdentage.",
+    "cap": [
+      "Sonnenaufgang zu Sonnenaufgang:",
+      "etwa 117 Erdentage."
+    ]
+  },
+  {
+    "t0": 30,
+    "t1": 36,
+    "text": "Unser Universum ist voller solcher Überraschungen. Folge für mehr unglaubliches Wissen.",
+    "say": "Unser Universum ist voller solcher Überraschungen. Folge für mehr unglaubliches Wissen.",
+    "cap": [
+      "Das Universum überrascht.",
+      "Folge für mehr Wissen."
+    ]
+  }
+]
