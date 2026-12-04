@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><style>html,body{margin:0;overflow:hidden;background:#050914}canvas{display:block;width:100vw;height:100vh}</style></head><body><canvas id="film" width="1080" height="1920"></canvas><script type="module">
+import * as T from '/node_modules/three/build/three.module.js';
+const W=1080,H=1920,cv=document.querySelector('#film'),g=cv.getContext('2d');const cues=await fetch('./timeline.json').then(r=>r.json());
+await document.fonts.ready;
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(W,H,false);renderer.setClearColor(0,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.3;
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,W/H,.05,160),loader=new T.TextureLoader();
+const [cloud,surface]=await Promise.all([loader.loadAsync('./assets/cloud.jpg'),loader.loadAsync('./assets/surface.jpg')]);for(const x of [cloud,surface]){x.colorSpace=T.SRGBColorSpace;x.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());}
+const earthlight=new T.DirectionalLight(0xffe6cb,3.8);earthlight.position.set(-5,3,6);scene.add(earthlight,new T.AmbientLight(0x9caecc,.13));
+const geo=new T.SphereGeometry(1,112,72);const atmosphereMat=new T.MeshStandardMaterial({map:cloud,roughness:.92,metalness:0});const radarMat=new T.MeshStandardMaterial({map:surface,roughness:.95,metalness:0,bumpMap:surface,bumpScale:.035});
+const planet=new T.Mesh(geo,atmosphereMat);scene.add(planet);
+const halo=new T.Mesh(new T.SphereGeometry(1.038,80,56),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.FrontSide,blending:T.AdditiveBlending,uniforms:{color:{value:new T.Color('#ffb873')}},vertexShader:'varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 color; varying vec3 n; varying vec3 v; void main(){float f=pow(1.-max(0.,dot(normalize(n),normalize(v))),3.5);gl_FragColor=vec4(color,f*.46);}'}));scene.add(halo);
+const sun=new T.Mesh(new T.SphereGeometry(.83,72,48),new T.MeshBasicMaterial({color:0xffc97e}));scene.add(sun);
+const orbit=new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({length:240},(_,i)=>new T.Vector3(3.35*Math.cos(i/240*Math.PI*2),0,3.35*Math.sin(i/240*Math.PI*2)))),new T.LineBasicMaterial({color:0x91cfcd,transparent:true,opacity:.56}));scene.add(orbit);
+const mark=new T.Group();planet.add(mark);let points=[];for(let i=0;i<=100;i++){let a=-Math.PI/2+i/100*Math.PI*2;points.push(new T.Vector3(1.004*Math.cos(a),1.004*Math.sin(a),0))}mark.add(new T.Line(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xffd5a5,transparent:true,opacity:.85})));const pin=new T.Mesh(new T.SphereGeometry(.035,16,10),new T.MeshBasicMaterial({color:0xffe4bc}));pin.position.set(0,0,1.008);mark.add(pin);
+const axis=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-1.23,0),new T.Vector3(0,1.23,0)]),new T.LineBasicMaterial({color:0xe9d9c6,transparent:true,opacity:.65}));planet.add(axis);
+const terrain=new Image();terrain.src='./assets/terrain.png';await terrain.decode();
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+let seed=619;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};const stars=Array.from({length:440},()=>[rng()*W,rng()*H,.35+rng()**4*2.7,.1+rng()*.6,rng()]);
+const ink='#f5f2ec',warm='#ffca90',cool='#a9e3dd';
+function txt(s,x,y,size,color=ink,weight=700,align='left',max=900){g.font=weight+' '+size+'px Inter, Arial, sans-serif';g.textAlign=align;g.fillStyle=color;g.fillText(s,x,y,max)}
+function bg(t){let grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#0c1726');grad.addColorStop(.5,'#030810');grad.addColorStop(1,'#141623');g.fillStyle=grad;g.fillRect(0,0,W,H);const neb=g.createRadialGradient(170,700,0,170,700,1050);neb.addColorStop(0,'#36577944');neb.addColorStop(1,'#00000000');g.fillStyle=neb;g.fillRect(0,0,W,H);for(const [x,y,r,a,d] of stars){g.globalAlpha=a;g.fillStyle='#d5deef';g.beginPath();g.arc((x+t*d*2)%W,(y+t*d*.7)%H,r,0,Math.PI*2);g.fill()}g.globalAlpha=1}
+function shade(){let a=g.createLinearGradient(0,1050,0,H);a.addColorStop(0,'#05091000');a.addColorStop(.64,'#050910b0');a.addColorStop(1,'#050910');g.fillStyle=a;g.fillRect(0,1050,W,H)}
+function top(s){txt('UNGLAUBLICHES WISSEN  /  001',82,220,28,'#b7c8d6',600);txt(s,82,306,39,ink,700)}
+function key(n,label,color=warm){txt(n,82,1190,164,color,800);txt(label,92,1253,36,ink,600)}
+function caption(t){const c=cues.find(v=>t>=v.t0&&t<v.t1)||cues.at(-1),q=ease((t-c.t0)/.18);g.save();g.globalAlpha=q;g.translate(0,10*(1-q));for(let i=0;i<c.caps.length;i++){const s=c.caps[i];g.font='650 50px Inter, Arial, sans-serif';g.textAlign='left';g.lineJoin='round';g.strokeStyle='#04080dcf';g.lineWidth=7;g.strokeText(s,84,1420+i*60,815);txt(s,84,1420+i*60,50,ink,650,'left',815)}g.restore()}
+function render3(t,shot,p){sun.visible=orbit.visible=shot===2;planet.visible=halo.visible=true;planet.position.set(0,0,0);planet.scale.setScalar(1);halo.scale.setScalar(1);planet.material=shot===1?radarMat:atmosphereMat;mark.visible=axis.visible=shot===1;halo.visible=shot!==1;planet.rotation.set(.05,-.8-t*.12,0);earthlight.position.set(-4,3,5);camera.fov=42;
+if(shot===0){camera.position.set(.32-.55*p,.30,4.35-.65*p);camera.lookAt(-.11,.05,0);earthlight.position.set(-4,2,1.8)}
+if(shot===1){camera.position.set(.1,.45,4.25);camera.lookAt(0,0,0);planet.rotation.y=.6-2*Math.PI*p;earthlight.position.set(-3,4,6)}
+if(shot===2){let a=-Math.PI/2+2*Math.PI*p;planet.position.set(3.35*Math.cos(a),0,3.35*Math.sin(a));planet.scale.setScalar(.23);halo.visible=false;camera.position.set(2.4-2.8*p,7.2,9.5);camera.lookAt(0,0,0);earthlight.position.copy(planet.position).multiplyScalar(-1)}
+if(shot===3){camera.position.set(1.0,.2,6.8);camera.lookAt(-1.3,0,0);planet.position.set(1.1,.55,0);planet.scale.setScalar(1.2);halo.visible=false}
+if(shot===5){camera.position.set(-.65+1.1*p,.1,3.9+.45*p);camera.lookAt(0,.1,0);earthlight.position.set(-3,2,1.3)}
+halo.position.copy(planet.position);halo.scale.copy(planet.scale);camera.updateProjectionMatrix();renderer.render(scene,camera);g.drawImage(renderer.domElement,0,0,W,H)}
+window.DUR=30;window.render=t=>{t=Math.min(29.999,Math.max(0,t));let shot=cues.findIndex(c=>t<c.t1);let c=cues[shot],p=(t-c.t0)/(c.t1-c.t0);bg(t);
+if(shot===4){let z=1.08+.07*ease(p),dw=W*z,dh=H*z;g.drawImage(terrain,(W-dw)/2-15*p,(H-dh)/2,dw,dh);shade();top('SONNENTAG');key('117','ERDENTAGE');txt('Künstlerische 3D-Visualisierung',85,1310,25,'#d7c8b7',500)}
+else {render3(t,shot,p);shade();
+if(shot===0){top('ZEITPARADOX');txt('VENUS',80,1190,152,ink,800);txt('Ein Jahr ist kürzer.',84,1253,48,warm,600)}
+if(shot===1){top('EINE DREHUNG');key('243','ERDENTAGE');txt('Radaransicht · Zeitraffer schematisch',84,1310,25,'#9aaebe',500)}
+if(shot===2){top('EIN UMLAUF');key('225','ERDENTAGE',cool);txt('Schematisch · nicht maßstabsgetreu',84,1310,25,'#9aaebe',500)}
+if(shot===3){g.fillStyle='#07101cbb';g.fillRect(0,350,W,940);top('DER VERGLEICH');for(const [j,n,l,col] of [[0,243,'EIGENDREHUNG',warm],[1,225,'SONNENUMLAUF',cool]]){let y=540+j*260;txt(l,86,y,28,'#d4dfe8',600);txt(String(n),86,y+103,100,col,800);g.fillStyle='#35404e';g.fillRect(88,y+137,810,12);g.fillStyle=col;g.fillRect(88,y+137,810*n/243*ease((p-j*.08)*3),12)}txt('18 TAGE FRÜHER',86,1250,66,ink,800)}
+if(shot===5){top('UNSER KOSMOS');txt('ANDERS',82,1170,112,ink,800);txt('ALS GEDACHT.',82,1260,75,warm,800);txt('Texturen: Solar System Scope · CC BY 4.0',84,1320,22,'#acb8c5',500)}
+}
+caption(t);};window.render(0);window.READY=true;
+</script></body></html>
