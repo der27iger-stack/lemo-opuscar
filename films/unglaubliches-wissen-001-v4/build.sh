@@ -4,7 +4,7 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 LIB=$(CDPATH= cd -- "$HERE/../.." && pwd)
 cd "$LIB"
 mkdir -p "$HERE/assets" "$HERE/out"
-fetch(){ curl --fail --location --retry 3 --user-agent 'WissenReelProduction/1.0 (educational video)' "$1" -o "$2"; }
+fetch(){ curl --fail --location --connect-timeout 15 --max-time 120 --retry 1 --retry-delay 3 --retry-max-time 130 --user-agent 'WissenReelProduction/1.0 (educational video)' "$1" -o "$2"; }
 fetch 'https://upload.wikimedia.org/wikipedia/commons/5/57/Solarsystemscope_texture_4k_venus_atmosphere.jpg' "$HERE/assets/cloud.jpg" || fetch 'https://www.solarsystemscope.com/textures/download/4k_venus_atmosphere.jpg' "$HERE/assets/cloud.jpg"
 fetch 'https://upload.wikimedia.org/wikipedia/commons/1/1c/Solarsystemscope_texture_8k_venus_surface.jpg' "$HERE/assets/surface.jpg" || fetch 'https://www.solarsystemscope.com/textures/download/8k_venus_surface.jpg' "$HERE/assets/surface.jpg"
 blender --background --factory-startup --threads 4 --python-exit-code 1 --python "$HERE/terrain.py" -- "$HERE/assets"
