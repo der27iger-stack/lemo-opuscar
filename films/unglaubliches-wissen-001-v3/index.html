@@ -1,0 +1,24 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Venus – Gegen die Zeit</title><style>html,body{margin:0;background:#030609;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type="module">
+const cv=document.querySelector('canvas'),g=cv.getContext('2d'),W=1080,H=1920;cv.width=W;cv.height=H;
+const shot=new URLSearchParams(location.search).get('shot')||'hero';
+const load=src=>new Promise((resolve,reject)=>{let i=new Image;i.onload=()=>resolve(i);i.onerror=reject;i.src=src});
+const photo=await load('./assets/mariner.jpg');
+const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+let seed=71;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+const stars=Array.from({length:220},()=>[rand()*1080,rand()*1920,.35+Math.pow(rand(),3)*2.1,rand()*.65+.12]);
+function text(s,x,y,size,color='#f7f3ed',weight=700,align='left',max=900){g.font=weight+' '+size+'px Arial,sans-serif';g.textAlign=align;g.fillStyle=color;g.fillText(s,x,y,max)}
+function bg(t){g.fillStyle='#030609';g.fillRect(0,0,W,H);const b=g.createRadialGradient(400,800,0,400,800,1000);b.addColorStop(0,'#1d252c');b.addColorStop(1,'#030609');g.fillStyle=b;g.fillRect(0,0,W,H);for(const [x,y,r,a] of stars){g.globalAlpha=a;g.fillStyle='#c8d6ea';g.beginPath();g.arc(x-t*.7,y,r,0,Math.PI*2);g.fill()}g.globalAlpha=1}
+function planet(cx,cy,s,rot=0){g.save();g.translate(cx,cy);g.rotate(rot);g.globalCompositeOperation='screen';g.drawImage(photo,-s/2,-s/2,s,s);g.restore()}
+function bottom(){const v=g.createLinearGradient(0,1150,0,1920);v.addColorStop(0,'#03060900');v.addColorStop(.57,'#030609ba');v.addColorStop(1,'#030609');g.fillStyle=v;g.fillRect(0,1150,W,770)}
+function head(s){text(s,88,237,33,'#f4c38d',700)}
+function credit(){text('MARINER 10  /  NASA · JPL-CALTECH  /  FALSCHFARBEN',88,1630,22,'#acb8c2',500,'left',820)}
+function bars(t){const p=smooth(t/1.1);for(const [i,n,label,col] of [[0,243,'EIGENDREHUNG','#f4bd80'],[1,225,'SONNENUMLAUF','#a0d8d1']]){const y=580+i*310;text(label,90,y,30,'#d7e0e6',600);text(String(n),90,y+147,148,col,800);g.fillStyle='#303b44';g.fillRect(90,y+176,815,7);g.fillStyle=col;g.fillRect(90,y+176,815*n/243*smooth((t-i*.22)/1.2),7)}text('18 TAGE DIFFERENZ',90,1270,56,'#f7f3ed',700)}
+window.DUR=4;
+window.render=t=>{bg(t);
+if(shot==='hero'){planet(545,815,1120+180*smooth(t/4),-.10);bottom();head('UNGLAUBLICHES WISSEN  /  001');text('VENUS',80,435,166,'#f7f3ed',800);text('Ein Jahr ist kürzer.',88,1290,55,'#f4c38d',700)}
+else if(shot==='macro'){planet(740,820,2040+110*smooth(t/4),-.12);bottom();head('DER LANGSAME PLANET');text('02',88,365,45,'#f4c38d',500);text('EXTREM',88,1140,99,'#f7f3ed',800);text('LANGSAM.',88,1244,99,'#f7f3ed',800)}
+else if(shot==='rotation'){planet(540,810,990+55*t/4,-.08);bottom();head('01 / ROTATION');text('243',80,1190,240,'#f4bd80',800);text('ERDENTAGE PRO DREHUNG',90,1260,42,'#f7f3ed',700)}
+else if(shot==='compare'){planet(965,570,1120,-.08);g.fillStyle='#030609ad';g.fillRect(0,0,W,H);head('02 / DIE ZEIT IM VERGLEICH');bars(t)}
+else{planet(520,790,1190-165*smooth(t/4),-.05);bottom();head('UNGLAUBLICHES WISSEN');text('DAS IST',88,1175,74,'#f7f3ed',800);text('VENUS.',88,1285,126,'#f4bd80',800)}
+credit();};window.render(0);window.READY=true;
+</script></html>
