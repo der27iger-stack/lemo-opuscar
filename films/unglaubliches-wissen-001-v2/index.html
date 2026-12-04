@@ -1,0 +1,40 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Venus · Unglaubliches Wissen V2</title><style>html,body{margin:0;background:#080e1a;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type="module">
+const cv=document.querySelector('canvas'),g=cv.getContext('2d'),W=1080,H=1920;cv.width=W;cv.height=H;
+const cues=await fetch('./timeline.json').then(r=>r.json());
+const C={ivory:'#f5efdf',amber:'#ffc27a',muted:'#9aadc6',cyan:'#7bdfdc',dark:'#080e1a'};
+const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
+let seed=9007;function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const stars=Array.from({length:300},()=>[rng()*W,rng()*H,.5+Math.pow(rng(),3)*2.8,.15+rng()*.75,rng()]);
+function circ(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function text(s,x,y,size,color=C.ivory,weight=700,align='center',max=900){g.font=weight+' '+size+'px Arial,sans-serif';g.textAlign=align;g.fillStyle=color;g.fillText(s,x,y,max)}
+function line(x,y,x2,y2,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke()}
+function glow(x,y,r,color){const a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'#00000000');circ(x,y,r,a)}
+function back(t){let b=g.createLinearGradient(0,0,W,H);b.addColorStop(0,'#080d19');b.addColorStop(.48,'#111f35');b.addColorStop(1,'#090d18');g.fillStyle=b;g.fillRect(0,0,W,H);glow(265,690,780,'#31436155');glow(890,1160,630,'#6b403a24');for(const [x,y,r,a,p] of stars){g.globalAlpha=a;circ((x+t*(p-.5)*5+W)%W,(y+t*(p-.5)*1.5+H)%H,r,p>.86?'#ffe2b7':'#bdc9e8')}g.globalAlpha=1}
+const N=448,TW=1024,TH=512,tex=new Uint8Array(TW*TH);
+function hash(x,y){let v=Math.imul(x+811,374761393)+Math.imul(y+57,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295}
+function noise(x,y){const i=Math.floor(x),j=Math.floor(y),a=smooth(x-i),b=smooth(y-j);return mix(mix(hash(i,j),hash(i+1,j),a),mix(hash(i,j+1),hash(i+1,j+1),a),b)}
+function fb(x,y){return .5*noise(x,y)+.26*noise(x*2.03,y*2.03)+.15*noise(x*4.1,y*4.1)+.09*noise(x*9,y*9)}
+for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const u=x/TW,v=y/TH,warp=fb(u*9,v*7);const bands=.5+.5*Math.sin(v*68+warp*9+Math.sin(u*6.28)*3);const f=fb(u*13+warp*3,v*24+warp*5);tex[y*TW+x]=Math.round(255*clamp(.24+f*.48+bands*.22))}
+const planetCanvas=document.createElement('canvas');planetCanvas.width=N;planetCanvas.height=N;const pg=planetCanvas.getContext('2d'),pix=pg.createImageData(N,N),coords=[];
+for(let y=0;y<N;y++)for(let x=0;x<N;x++){const nx=(x+.5-N/2)/(N/2-2),ny=(y+.5-N/2)/(N/2-2),r2=nx*nx+ny*ny;if(r2>=1)continue;const z=Math.sqrt(1-r2),u=(Math.atan2(nx,z)/Math.PI/2+.5)*TW,v=(Math.asin(ny)/Math.PI+.5)*(TH-1),lit=Math.max(0,-nx*.60-ny*.27+z*.75);coords.push([4*(y*N+x),u|0,v|0,Math.pow(lit,.66),Math.pow(1-z,3)*Math.max(.15,lit),clamp((1-r2)*N*.6)])}
+let cached=-999;
+function sphere(x,y,r,t){const turn=Math.floor(t*15)%TW;if(turn!==cached){for(const [i,u,v,light,rim,edge] of coords){const c=tex[v*TW+(u+turn)%TW]/255,sh=.13+.87*light;pix.data[i]=Math.min(255,(138+117*c)*sh+rim*70);pix.data[i+1]=Math.min(255,(75+148*c)*sh+rim*43);pix.data[i+2]=Math.min(255,(38+143*c)*sh+rim*18);pix.data[i+3]=255*edge}pg.putImageData(pix,0,0);cached=turn}
+let h=g.createRadialGradient(x,y,r*.84,x,y,r*1.14);h.addColorStop(0,'#dca46b00');h.addColorStop(.53,'#eda66a58');h.addColorStop(1,'#efaa6800');circ(x,y,r*1.14,h);g.drawImage(planetCanvas,x-r,y-r,r*2,r*2)}
+function ellipse(x,y,rx,ry,col='#8199b76e',width=3){g.strokeStyle=col;g.lineWidth=width;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.stroke()}
+function sun(x,y,r){glow(x,y,r*2.4,'#ffb76266');let a=g.createRadialGradient(x-r*.2,y-r*.2,0,x,y,r);a.addColorStop(0,'#fff2c4');a.addColorStop(.75,'#ffc172');a.addColorStop(1,'#e27735');circ(x,y,r,a)}
+function kicker(s){text(s,100,335,33,C.muted,700,'left',800)}
+function big(n,label,c=C.amber,y=1175){text(n,100,y,156,c,800,'left',800);text(label,108,y+64,41,C.ivory,600,'left',785)}
+function plate(t){const c=cues.find(v=>t>=v.t0&&t<v.t1)||cues.at(-1),q=smooth((t-c.t0)/.2);g.save();g.translate(0,12*(1-q));g.globalAlpha=q;g.fillStyle='#101b2af2';g.beginPath();g.roundRect(75,1395,850,142,24);g.fill();g.fillStyle=C.amber;g.fillRect(95,1417,5,96);c.cap.forEach((s,i)=>text(s,120,1450+i*51,43,C.ivory,600,'left',780));g.restore()}
+function ui(t){text('UNGLAUBLICHES WISSEN',100,225,31,C.ivory,700,'left',700);text('001 / KOSMOS',100,267,23,C.muted,500,'left',650);line(100,289,900,289,'#66768c55',2);line(100,289,100+800*t/36,289,C.amber,3)}
+window.DUR=36;
+window.render=t=>{
+back(t);ui(t);
+if(t<5){const p=smooth(t/5);sphere(540,845,415+p*45,t);kicker('EIN PLANET GEGEN DIE ZEIT');text('VENUS',500,512,137,C.ivory,800,'center',850);text('Ein Jahr ist kürzer.',500,1310,57,C.amber,700,'center',820)}
+else if(t<11){let p=(t-5)/6;sphere(510,816,340+16*p,t);kicker('01 / EIGENDREHUNG');line(508,435,508,1180,'#9cc6d7a0',2);let a=-Math.PI/2-2*Math.PI*smooth(p);ellipse(510,805,356,112,'#ffc27a88',3);circ(510+356*Math.cos(a),805+112*Math.sin(a),12,C.amber);big('243','ERDENTAGE',C.amber,1265)}
+else if(t<17){let p=smooth((t-11)/6),a=-Math.PI/2+2*Math.PI*p; kicker('02 / UMLAUF UM DIE SONNE');ellipse(505,820,346,290,'#7bdfdc99',3);sun(505,820,123);const x=505+346*Math.cos(a),y=820+290*Math.sin(a);sphere(x,y,47,t);g.strokeStyle=C.cyan;g.lineWidth=4;g.beginPath();g.ellipse(505,820,346,290,0,-Math.PI/2,a);g.stroke();text('SCHEMATISCH · NICHT MASSSTABSGETREU',100,1150,23,C.muted,600,'left',800);big('225','ERDENTAGE',C.cyan,1265)}
+else if(t<23){let p=smooth((t-17)/1.2);kicker('03 / DER DIREKTE VERGLEICH');sphere(765,540,125,t);for(const [i,n,label,color] of [[0,243,'EIGENDREHUNG',C.amber],[1,225,'UMLAUF',C.cyan]]){const y=680+i*255;const v=smooth((t-17-i*.3)/1.6);text(label,100,y,34,C.muted,700,'left');text(String(n),900,y+102,105,color,800,'right');g.fillStyle='#283649';g.fillRect(100,y+125,800,37);g.fillStyle=color;g.fillRect(100,y+125,800*n/243*v,37)}g.globalAlpha=p;text('−18 ERDENTAGE',100,1300,78,C.ivory,800,'left',800);g.globalAlpha=1}
+else if(t<30){kicker('04 / WAS IST EIN SONNENTAG?');sun(500,770,190);g.save();g.beginPath();g.rect(90,770,820,350);g.clip();g.fillStyle='#152438';g.fillRect(90,770,820,350);g.restore();line(90,770,910,770,'#ffe0a2',3);for(let i=0;i<5;i++){line(100+i*200,775,100+i*200,835,'#899fb555',2)}text('SONNENAUFGANG → SONNENAUFGANG',100,980,38,C.ivory,700,'left',800);big('117','ERDENTAGE',C.amber,1265)}
+else{sphere(510,845,385+38*smooth((t-30)/6),t);kicker('UNSER UNIVERSUM');text('UNGLAUBLICH.',500,520,99,C.ivory,800,'center',840);text('MEHR WISSEN. MEHR STAUNEN.',500,1302,39,C.amber,700,'center',800)}
+plate(t)
+};window.render(0);window.READY=true;
+</script></html>
