@@ -1,0 +1,62 @@
+[
+  {
+    "t0": 0,
+    "t1": 4.5,
+    "text": "Auf der Venus ist ein Jahr kürzer als eine einzige Drehung.",
+    "say": "Auf der Venus ist ein Jahr kürzer als eine einzige Drehung.",
+    "caps": [
+      "Ein Jahr ist kürzer",
+      "als eine einzige Drehung."
+    ]
+  },
+  {
+    "t0": 4.5,
+    "t1": 10,
+    "text": "Die Venus braucht 243 Erdentage für eine Drehung um ihre Achse.",
+    "say": "Die Venus braucht zweihundertdreiundvierzig Erdentage für eine Drehung um ihre Achse.",
+    "caps": [
+      "Die Venus braucht 243 Erdentage",
+      "für eine Drehung um ihre Achse."
+    ]
+  },
+  {
+    "t0": 10,
+    "t1": 15.5,
+    "text": "Doch ihre Runde um die Sonne dauert nur 225 Erdentage.",
+    "say": "Doch ihre Runde um die Sonne dauert nur zweihundertfünfundzwanzig Erdentage.",
+    "caps": [
+      "Doch ihre Runde um die Sonne",
+      "dauert nur 225 Erdentage."
+    ]
+  },
+  {
+    "t0": 15.5,
+    "t1": 20,
+    "text": "Ihr Jahr endet also rund 18 Tage früher.",
+    "say": "Ihr Jahr endet also rund achtzehn Tage früher.",
+    "caps": [
+      "Ihr Jahr endet also",
+      "rund 18 Tage früher."
+    ]
+  },
+  {
+    "t0": 20,
+    "t1": 25.5,
+    "text": "Ein Sonnentag ist etwas anderes: etwa 117 Erdentage.",
+    "say": "Ein Sonnentag ist etwas anderes: etwa hundertsiebzehn Erdentage.",
+    "caps": [
+      "Ein Sonnentag ist etwas anderes:",
+      "etwa 117 Erdentage."
+    ]
+  },
+  {
+    "t0": 25.5,
+    "t1": 30,
+    "text": "Die Venus dreht sich sogar rückwärts. Unser Kosmos steckt voller Überraschungen.",
+    "say": "Die Venus dreht sich sogar rückwärts. Unser Kosmos steckt voller Überraschungen.",
+    "caps": [
+      "Die Venus dreht sich sogar rückwärts.",
+      "Unser Kosmos steckt voller Überraschungen."
+    ]
+  }
+]
